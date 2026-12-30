@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+set -euo pipefail
+# shellcheck source=lib/utils.bash
+source "$(dirname "${BASH_SOURCE[0]}")/../lib/utils.bash"
+
+[[ "${ASDF_INSTALL_TYPE:-version}" == version ]] || fail "installs released versions only"
+mkdir -p "$ASDF_INSTALL_PATH/bin"
+cp "$ASDF_DOWNLOAD_PATH/automatio" "$ASDF_INSTALL_PATH/bin/automatio"
+chmod 755 "$ASDF_INSTALL_PATH/bin/automatio"
+"$ASDF_INSTALL_PATH/bin/automatio" --version

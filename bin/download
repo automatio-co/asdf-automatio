@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+set -euo pipefail
+# shellcheck source=lib/utils.bash
+source "$(dirname "${BASH_SOURCE[0]}")/../lib/utils.bash"
+
+[[ "${ASDF_INSTALL_TYPE:-version}" == version ]] || fail "installs released versions only"
+version="$ASDF_INSTALL_VERSION"
+archive="$(archive_name)"
+from="$repo/releases/download/v$version"
+mkdir -p "$ASDF_DOWNLOAD_PATH"
+cd "$ASDF_DOWNLOAD_PATH"
+echo "Downloading automatio $version"
+curl -fsSL --retry 3 -o "$archive" "$from/$archive" || fail "could not load $from/$archive"
+curl -fsSL --retry 3 -o checksums.txt "$from/checksums.txt" || fail "could not load $from/checksums.txt"
+want="$(awk -v name="$archive" '$2 == name { print $1 }' checksums.txt)"
+[[ -n "$want" ]] || fail "checksums.txt does not name $archive"
+[[ "$(checksum "$archive")" == "$want" ]] || fail "the checksum of $archive is wrong; nothing was installed"
+tar -xzf "$archive" automatio
+rm -f "$archive" checksums.txt

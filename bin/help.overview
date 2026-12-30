@@ -1,0 +1,2 @@
+#!/usr/bin/env bash
+echo "automatio gives tasks to an Automatio AI agent from the terminal, searches the web, reads pages and takes screenshots."

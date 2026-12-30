@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+set -euo pipefail
+# shellcheck source=lib/utils.bash
+source "$(dirname "${BASH_SOURCE[0]}")/../lib/utils.bash"
+
+query="${1:-}"
+newest="$(list_versions | awk -v start="$query" 'index($0, start) == 1' | tail -n 1)"
+[[ -n "$newest" ]] || fail "no version starts with $query"
+echo "$newest"
